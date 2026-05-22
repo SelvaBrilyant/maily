@@ -1,0 +1,47 @@
+export enum PlanType {
+  FREE = 'FREE',
+  STARTER = 'STARTER',
+  GROWTH = 'GROWTH',
+  ENTERPRISE = 'ENTERPRISE',
+}
+
+export enum MemberRole {
+  OWNER = 'OWNER',
+  ADMIN = 'ADMIN',
+  EDITOR = 'EDITOR',
+  VIEWER = 'VIEWER',
+}
+
+export enum CampaignType {
+  PROMOTIONAL = 'PROMOTIONAL',
+  NEWSLETTER = 'NEWSLETTER',
+  TRANSACTIONAL = 'TRANSACTIONAL',
+  ANNOUNCEMENT = 'ANNOUNCEMENT',
+}
+
+export enum CampaignStatus {
+  DRAFT = 'DRAFT',
+  SCHEDULED = 'SCHEDULED',
+  SENDING = 'SENDING',
+  SENT = 'SENT',
+  PAUSED = 'PAUSED',
+  FAILED = 'FAILED',
+}
+
+export enum ContactStatus {
+  SUBSCRIBED = 'SUBSCRIBED',
+  UNSUBSCRIBED = 'UNSUBSCRIBED',
+  BOUNCED = 'BOUNCED',
+  COMPLAINED = 'COMPLAINED',
+}
+
+export enum EventType {
+  SENT = 'SENT',
+  DELIVERED = 'DELIVERED',
+  OPENED = 'OPENED',
+  CLICKED = 'CLICKED',
+  BOUNCED = 'BOUNCED',
+  UNSUBSCRIBED = 'UNSUBSCRIBED',
+  COMPLAINED = 'COMPLAINED',
+  FAILED = 'FAILED',
+}

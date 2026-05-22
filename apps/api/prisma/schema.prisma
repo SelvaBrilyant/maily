@@ -1,0 +1,241 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ───────────────────────────────────────────
+
+enum PlanType {
+  FREE
+  STARTER
+  GROWTH
+  ENTERPRISE
+}
+
+enum MemberRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum CampaignType {
+  PROMOTIONAL
+  NEWSLETTER
+  TRANSACTIONAL
+  ANNOUNCEMENT
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  SENT
+  PAUSED
+  FAILED
+}
+
+enum ContactStatus {
+  SUBSCRIBED
+  UNSUBSCRIBED
+  BOUNCED
+  COMPLAINED
+}
+
+enum EventType {
+  SENT
+  DELIVERED
+  OPENED
+  CLICKED
+  BOUNCED
+  UNSUBSCRIBED
+  COMPLAINED
+  FAILED
+}
+
+// ── Models ──────────────────────────────────────────
+
+model Tenant {
+  id         String   @id @default(uuid())
+  name       String
+  slug       String   @unique
+  plan       PlanType @default(FREE)
+  smtpConfig Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  members      Member[]
+  campaigns    Campaign[]
+  contactLists ContactList[]
+  contacts     Contact[]
+  templates    Template[]
+  apiKeys      ApiKey[]
+  webhooks     Webhook[]
+
+  @@map("tenants")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  password     String
+  isSuperAdmin Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  members Member[]
+
+  @@map("users")
+}
+
+model Member {
+  id        String     @id @default(uuid())
+  tenantId  String
+  userId    String
+  role      MemberRole @default(VIEWER)
+  createdAt DateTime   @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@map("members")
+}
+
+model Campaign {
+  id          String         @id @default(uuid())
+  tenantId    String
+  name        String
+  subject     String
+  previewText String?
+  fromName    String
+  fromEmail   String
+  templateId  String
+  listId      String
+  type        CampaignType   @default(PROMOTIONAL)
+  status      CampaignStatus @default(DRAFT)
+  scheduledAt DateTime?
+  sentAt      DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  template Template        @relation(fields: [templateId], references: [id])
+  list     ContactList     @relation(fields: [listId], references: [id])
+  metrics  CampaignMetric?
+  events   EmailEvent[]
+
+  @@map("campaigns")
+}
+
+model CampaignMetric {
+  id           String   @id @default(uuid())
+  campaignId   String   @unique
+  totalSent    Int      @default(0)
+  delivered    Int      @default(0)
+  bounced      Int      @default(0)
+  opened       Int      @default(0)
+  clicked      Int      @default(0)
+  unsubscribed Int      @default(0)
+  complained   Int      @default(0)
+  updatedAt    DateTime @updatedAt
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("campaign_metrics")
+}
+
+model ContactList {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contacts  Contact[]
+  campaigns Campaign[]
+
+  @@map("contact_lists")
+}
+
+model Contact {
+  id        String        @id @default(uuid())
+  tenantId  String
+  listId    String
+  email     String
+  firstName String?
+  lastName  String?
+  metadata  Json?
+  status    ContactStatus @default(SUBSCRIBED)
+  consentAt DateTime?
+  createdAt DateTime      @default(now())
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  list   ContactList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  events EmailEvent[]
+
+  @@unique([tenantId, email])
+  @@map("contacts")
+}
+
+model Template {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  htmlContent String
+  jsonBlocks  Json     @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  campaigns Campaign[]
+
+  @@map("templates")
+}
+
+model EmailEvent {
+  id         String    @id @default(uuid())
+  campaignId String
+  contactId  String
+  type       EventType
+  metadata   Json?
+  occurredAt DateTime  @default(now())
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  contact  Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@map("email_events")
+}
+
+model ApiKey {
+  id         String    @id @default(uuid())
+  tenantId   String
+  name       String
+  keyHash    String    @unique
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("api_keys")
+}
+
+model Webhook {
+  id        String   @id @default(uuid())
+  tenantId  String
+  url       String
+  events    String[] // Array of event types to listen for
+  secret    String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("webhooks")
+}
