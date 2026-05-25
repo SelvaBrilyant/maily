@@ -4,27 +4,28 @@ import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/auth';
+import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { Separator } from '@/components/ui/separator';
+import { AppSidebar } from '@/components/app-sidebar';
 import {
-  Mail, LayoutDashboard, Send, Users, FileText, BarChart3, Settings, LogOut, ChevronRight,
-} from 'lucide-react';
-
-const navItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/dashboard/campaigns', label: 'Campaigns', icon: Send },
-  { href: '/dashboard/contacts', label: 'Contacts', icon: Users },
-  { href: '/dashboard/templates', label: 'Templates', icon: FileText },
-  { href: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
-  { href: '/dashboard/settings', label: 'Settings', icon: Settings },
-];
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, tenant, isLoading, logout } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     if (!isLoading && !user) {
       router.push('/login');
+    }
+    if (!isLoading && user?.isSuperAdmin) {
+      router.push('/admin');
     }
   }, [isLoading, user, router]);
 
@@ -37,71 +38,48 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="min-h-screen flex bg-surface-50">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-surface-200 flex flex-col fixed h-full z-40">
-        {/* Logo */}
-        <div className="p-5 border-b border-surface-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-lg shadow-primary-500/20">
-              <Mail className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-lg font-bold gradient-text">MailWave</span>
-              <p className="text-[11px] text-surface-400 font-medium -mt-0.5">{tenant?.name}</p>
-            </div>
-          </div>
-        </div>
+    <SidebarProvider>
+      <div className="min-h-screen flex w-full bg-surface-50">
+        <AppSidebar />
+        
+        <SidebarInset className="flex flex-col min-h-screen bg-surface-50 relative overflow-hidden">
+          {/* Ambient Glows to match Home Page */}
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[radial-gradient(circle_at_center,var(--color-primary-400),transparent_70%)] opacity-10 pointer-events-none rounded-full blur-3xl -mr-64 -mt-64" />
+          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-[radial-gradient(circle_at_center,var(--color-accent-400),transparent_70%)] opacity-5 pointer-events-none rounded-full blur-3xl -ml-64 -mb-64" />
 
-        {/* Navigation */}
-        <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 group ${
-                  isActive
-                    ? 'bg-primary-50 text-primary-700 shadow-sm'
-                    : 'text-surface-600 hover:bg-surface-50 hover:text-surface-900'
-                }`}
-              >
-                <item.icon className={`w-5 h-5 ${isActive ? 'text-primary-600' : 'text-surface-400 group-hover:text-surface-600'}`} />
-                {item.label}
-                {isActive && <ChevronRight className="w-4 h-4 ml-auto text-primary-400" />}
-              </Link>
-            );
-          })}
-        </nav>
+          {/* Premium Header */}
+          <header className="h-16 flex items-center gap-4 px-6 border-b border-surface-200/50 bg-white/70 backdrop-blur-xl sticky top-0 z-30 shrink-0">
+            <SidebarTrigger className="-ml-1 text-surface-500 hover:text-surface-900 cursor-pointer" />
+            <Separator orientation="vertical" className="h-4 bg-surface-200" />
+            
+            {/* Dynamic Breadcrumbs */}
+            <Breadcrumb>
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <Link href="/dashboard" className="text-xs font-medium text-surface-500 hover:text-surface-900 transition-colors">
+                    Dashboard
+                  </Link>
+                </BreadcrumbItem>
+                {pathname !== '/dashboard' && (
+                  <>
+                    <BreadcrumbSeparator />
+                    <BreadcrumbItem>
+                      <BreadcrumbPage className="text-xs font-semibold text-surface-900 capitalize">
+                        {pathname.split('/').pop()?.replace(/-/g, ' ')}
+                      </BreadcrumbPage>
+                    </BreadcrumbItem>
+                  </>
+                )}
+              </BreadcrumbList>
+            </Breadcrumb>
+          </header>
 
-        {/* User */}
-        <div className="p-3 border-t border-surface-100">
-          <div className="flex items-center gap-3 px-3 py-2">
-            <div className="w-9 h-9 rounded-full bg-linear-to-br from-primary-400 to-accent-400 flex items-center justify-center text-white text-sm font-bold">
-              {user.name.charAt(0).toUpperCase()}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-surface-900 truncate">{user.name}</p>
-              <p className="text-xs text-surface-400 truncate">{user.email}</p>
-            </div>
-            <button
-              onClick={() => { logout(); router.push('/login'); }}
-              className="p-1.5 rounded-lg text-surface-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-              title="Sign out"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main content */}
-      <main className="flex-1 ml-64 min-h-screen">
-        <div className="p-8">
-          {children}
-        </div>
-      </main>
-    </div>
+          {/* Main content area */}
+          <main className="flex-1 p-6 md:p-8 relative z-10">
+            {children}
+          </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
   );
 }

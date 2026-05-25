@@ -9,7 +9,7 @@ interface AuthContextType {
   tenant: Tenant | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   register: (name: string, email: string, password: string, workspaceName: string) => Promise<void>;
   logout: () => void;
 }
@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, 0);
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string): Promise<User> => {
     const result = await api.login({ email, password });
     setToken(result.accessToken);
     setUser(result.user);
@@ -45,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('mailwave_token', result.accessToken);
     localStorage.setItem('mailwave_user', JSON.stringify(result.user));
     localStorage.setItem('mailwave_tenant', JSON.stringify(result.tenant));
+    return result.user;
   };
 
   const register = async (name: string, email: string, password: string, workspaceName: string) => {

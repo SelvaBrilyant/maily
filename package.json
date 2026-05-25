@@ -9,6 +9,7 @@
     "lint": "turbo run lint",
     "db:migrate": "pnpm --filter api prisma migrate dev",
     "db:seed": "pnpm --filter api prisma db seed",
+    "db:flush": "pnpm --filter api run prisma:flush",
     "db:generate": "pnpm --filter api prisma generate"
   },
   "devDependencies": {

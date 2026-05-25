@@ -22,7 +22,10 @@ export function middleware(request: NextRequest) {
     if (url.pathname === '/') {
       return NextResponse.rewrite(new URL(`/admin`, request.url));
     }
-    return NextResponse.rewrite(new URL(`/admin${url.pathname}`, request.url));
+    if (!url.pathname.startsWith('/admin') && !url.pathname.startsWith('/login') && !url.pathname.startsWith('/register')) {
+      return NextResponse.rewrite(new URL(`/admin${url.pathname}`, request.url));
+    }
+    return NextResponse.next();
   }
 
   // Handle tenant subdomains

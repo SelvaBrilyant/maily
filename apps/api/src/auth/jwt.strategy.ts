@@ -18,6 +18,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     email: string;
     tenantId: string;
     role: string;
+    isSuperAdmin?: boolean;
   }) {
     if (!payload.sub || !payload.tenantId) {
       throw new UnauthorizedException();
@@ -28,6 +29,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       email: payload.email,
       tenantId: payload.tenantId,
       role: payload.role,
+      isSuperAdmin: payload.isSuperAdmin || false,
     };
   }
 }

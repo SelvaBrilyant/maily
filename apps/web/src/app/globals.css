@@ -33,6 +33,8 @@
   --color-surface-950: #020617;
 
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-size-xxs: 0.625rem;
+  --font-size-xs-tight: 0.6875rem;
 }
 
 @layer base {
@@ -225,4 +227,25 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+}
+
+/* Premium Sidebar Customizations */
+.dashboard-sidebar {
+  --sidebar: rgba(255, 255, 255, 0.75);
+  --sidebar-border: rgba(226, 232, 240, 0.7);
+  --sidebar-accent: rgba(102, 126, 234, 0.08);
+  --sidebar-accent-foreground: var(--color-primary-700);
+}
+
+.dashboard-sidebar [data-slot="sidebar-inner"] {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.admin-sidebar {
+  --sidebar: var(--color-surface-950);
+  --sidebar-foreground: var(--color-surface-400);
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #ffffff;
 }
