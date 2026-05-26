@@ -119,6 +119,16 @@ export interface AdminTenant {
   };
 }
 
+export interface UserResponseDto {
+  id: string;
+  email: string;
+  name: string;
+  isSuperAdmin: boolean;
+  createdAt: string;
+  tenantName?: string;
+  memberRole?: string;
+}
+
 export interface CreateTenantData {
   name: string;
   slug: string;

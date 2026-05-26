@@ -14,6 +14,7 @@ const translations: Record<string, TranslationValue> = {
     nav: {
       overview: 'Overview',
       tenants: 'Tenants',
+      users: 'Users',
       settings: 'Settings',
     },
     footer: {

@@ -38,10 +38,11 @@ import {
 const adminNavItems = [
   { href: '/admin', labelKey: 'adminSidebar.nav.overview', icon: Server },
   { href: '/admin/tenants', labelKey: 'adminSidebar.nav.tenants', icon: Users },
+  { href: '/admin/users', labelKey: 'adminSidebar.nav.users', icon: Shield },
   { href: '/admin/settings', labelKey: 'adminSidebar.nav.settings', icon: Settings },
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({ isDark }: { isDark?: boolean }) {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const pathname = usePathname();

@@ -17,6 +17,7 @@ import type {
   CreateListData,
   CreateContactData,
   CreateTenantData,
+  UserResponseDto,
 } from './types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
@@ -178,6 +179,23 @@ class ApiClient {
 
   deleteAdminTenant(token: string, id: string) {
     return this.request(`/admin/tenants/${id}`, { method: 'DELETE', token });
+  }
+
+  // Admin User Management
+  getAdminUsers(token: string) {
+    return this.request<UserResponseDto[]>('/admin/users', { token });
+  }
+
+  updateAdminUserRole(token: string, userId: string, isSuperAdmin: boolean) {
+    return this.request(`/admin/users/${userId}/role`, {
+      method: 'PATCH',
+      token,
+      body: JSON.stringify({ isSuperAdmin })
+    });
+  }
+
+  deleteAdminUser(token: string, userId: string) {
+    return this.request(`/admin/users/${userId}`, { method: 'DELETE', token });
   }
 }
 
